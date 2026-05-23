@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
@@ -26,11 +26,14 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 class MainActivity : ComponentActivity() {
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // Inicializar Room
-        val db = Room.databaseBuilder(applicationContext, GameDatabase::class.java, "games_db").build()
+        val db = Room.databaseBuilder(applicationContext, GameDatabase::class.java, "games_db")
+            .fallbackToDestructiveMigration()
+            .build()
 
         // Inicializar Retrofit
         val retrofit = Retrofit.Builder()
@@ -45,6 +48,7 @@ class MainActivity : ComponentActivity() {
             // Factoría básica para inyectar el repositorio en el ViewModel sin librerías externas de DI
             val factory = object : ViewModelProvider.Factory {
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    @Suppress("UNCHECKED_CAST")
                     return GameViewModel(repository) as T
                 }
             }
@@ -54,10 +58,21 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppNavigation(viewModel: GameViewModel) {
     val navController = rememberNavController()
-    Scaffold { paddingValues ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Lab09 PlayStation API") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                )
+            )
+        }
+    ) { paddingValues ->
         NavHost(
             navController = navController,
             startDestination = "games",
